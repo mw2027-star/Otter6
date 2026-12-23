@@ -1,87 +1,90 @@
 package com.otter.security;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.view.ViewGroup;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
-
-    private EditText ipInput;
-    private WebView webView;
-    private TextView status;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        ScrollView scroll = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(40, 40, 40, 40);
+        layout.setPadding(48, 48, 48, 48);
+        layout.setBackgroundColor(Color.WHITE);
+        scroll.addView(layout);
 
         TextView title = new TextView(this);
-        title.setText("Otter Security");
-        title.setTextSize(28);
+        title.setText("🦦 OtterCheck");
+        title.setTextSize(32);
+        title.setTextColor(Color.rgb(13, 60, 70));
         layout.addView(title);
 
-        status = new TextView(this);
-        status.setText("Enter your camera / NVR IP address");
-        status.setTextSize(16);
-        layout.addView(status);
+        TextView sub = new TextView(this);
+        sub.setText("Check. Fix. Relax.\n\nIs this link or text safe?");
+        sub.setTextSize(20);
+        layout.addView(sub);
 
-        ipInput = new EditText(this);
-        ipInput.setHint("e.g. 192.168.1.100");
-        ipInput.setSingleLine(true);
-        layout.addView(ipInput);
+        EditText input = new EditText(this);
+        input.setHint("Paste a link or message here");
+        input.setMinLines(4);
+        layout.addView(input);
 
-        Button openBtn = new Button(this);
-        openBtn.setText("Open Camera");
-        layout.addView(openBtn);
+        Button check = new Button(this);
+        check.setText("Check a link or text");
+        layout.addView(check);
 
-        Button reloadBtn = new Button(this);
-        reloadBtn.setText("Reload");
-        layout.addView(reloadBtn);
+        TextView result = new TextView(this);
+        result.setTextSize(18);
+        result.setPadding(0, 40, 0, 0);
+        layout.addView(result);
 
-        webView = new WebView(this);
-        webView.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        webView.setWebViewClient(new WebViewClient());
-        layout.addView(webView);
-
-        openBtn.setOnClickListener(v -> {
-            String ip = ipInput.getText().toString().trim();
-            if (ip.isEmpty()) {
-                Toast.makeText(this, "Enter an IP first", Toast.LENGTH_SHORT).show();
+        check.setOnClickListener(v -> {
+            String text = input.getText().toString().trim();
+            if (text.isEmpty()) {
+                result.setText("Paste something first.");
                 return;
             }
-            if (!ip.startsWith("http")) {
-                ip = "http://" + ip;
+            String lower = text.toLowerCase();
+            StringBuilder flags = new StringBuilder();
+            int score = 0;
+
+            String[] shorteners = {"bit.ly", "tinyurl", "t.co/", "goo.gl", "rb.gy", "cutt.ly"};
+            for (String s : shorteners) if (lower.contains(s)) { score++; flags.append("• Short link hides the real site\n"); }
+
+            String[] urgent = {"urgent", "act now", "immediately", "account suspended", "verify now", "final notice", "parcel is held", "payment required"};
+            for (String s : urgent) if (lower.contains(s)) { score++; flags.append("• Urgent / pressure wording: \"").append(s).append("\"\n"); }
+
+            String[] prize = {"you won", "winner", "free prize", "claim your", "gift card"};
+            for (String s : prize) if (lower.contains(s)) { score++; flags.append("• Prize / too-good-to-be-true wording\n"); }
+
+            String[] money = {"bank", "password", "pin", "credit card", "login", "sign in"};
+            for (String s : money) if (lower.contains(s)) { score++; flags.append("• Asks about bank / login details\n"); }
+
+            if (lower.contains("http://")) { score++; flags.append("• Link is http, not secure https\n"); }
+            if (lower.matches(".*\\d+\\.\\d+\\.\\d+\\.\\d+.*")) { score++; flags.append("• Link uses a raw IP address, not a real site name\n"); }
+
+            if (score == 0) {
+                result.setTextColor(Color.rgb(0, 130, 90));
+                result.setText("✅ Looks safe\n\n• No urgent wording spotted\n• No sneaky short link\n• No prize / bank red flags\n\nStill careful: only tap if you were expecting it.");
+            } else {
+                result.setTextColor(Color.rgb(200, 60, 40));
+                result.setText("⚠️ " + score + " red flag" + (score > 1 ? "s" : "") + " found\n\n" + flags + "\nDon't tap it. Go to the real app / website yourself instead.");
             }
-            status.setText("Opening " + ip);
-            webView.loadUrl(ip);
         });
 
-        reloadBtn.setOnClickListener(v -> webView.reload());
+        TextView note = new TextView(this);
+        note.setText("\nWe only check the link or text you paste. No account needed.");
+        layout.addView(note);
 
-        setContentView(layout);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        setContentView(scroll);
     }
 }
