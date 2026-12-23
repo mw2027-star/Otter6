@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" 
+    android:layout_height="match_parent" android:background="#EBFAF5" 
+    android:padding="24dp">
+    
+    <TextView android:text="🦦  OtterCheck" android:textSize="24sp" 
+        android:textColor="#0A2D3C" android:textStyle="bold"/>
+    <TextView android:text="Check. Fix. Relax." android:textSize="14sp" 
+        android:textColor="#5A6E73" android:layout_marginBottom="24dp"/>
+        
+    <TextView android:text="Is this link" android:textSize="32sp" 
+        android:textColor="#0A2D3C" android:textStyle="bold"/>
+    <TextView android:text="or text safe?" android:textSize="32sp" 
+        android:textColor="#00A08C" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+        
+    <TextView android:text="Paste a link or message and we'll check it in seconds." 
+        android:textColor="#5A6E73" android:layout_marginBottom="24dp"/>
+        
+    <EditText android:id="@+id/input" android:hint="Paste a link or message…" 
+        android:minLines="3" android:background="#FFFFFF" android:padding="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        
+    <Button android:id="@+id/btnCheck" android:text="🔍  Check a link or text"
+        android:backgroundTint="#00A08C" android:textColor="#FFFFFF"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"/>
+</LinearLayout>
